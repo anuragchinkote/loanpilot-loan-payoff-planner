@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import type { LoanResultData, ScheduleRow } from "../types/loan";
-import { compactINR, formatINR } from "../utils/format";
+import { compactINR, moneyText } from "../utils/format";
 import { cn } from "../lib/utils";
 
 const INITIAL_ROWS = 24;
@@ -31,11 +32,12 @@ export function RepaymentSchedule({ strategy }: RepaymentScheduleProps) {
               See how each payment affects interest and principal over time.
             </p>
           </div>
-          <span className="material-symbols-outlined text-primary transition-transform group-open:rotate-180">
-            expand_more
-          </span>
+          <ChevronDown
+            aria-hidden="true"
+            className="text-primary transition-transform group-open:rotate-180"
+          />
         </summary>
-        <div className="overflow-x-auto border-t border-outline-variant bg-surface-container-lowest p-3">
+        <div className="max-w-full overflow-x-auto border-t border-outline-variant bg-surface-container-lowest p-3">
           <table className="w-full text-left font-body-sm text-body-sm">
             <thead>
               <tr className="border-b border-outline-variant font-label-sm uppercase text-on-surface-variant">
@@ -83,11 +85,11 @@ function RowRow({ row, hasLumpColumn }: { row: ScheduleRow; hasLumpColumn: boole
         )}
         {isFinal && <span className="ml-1 text-[10px] uppercase opacity-80">(Final)</span>}
       </td>
-      <td className="px-2 py-2 text-right">{formatINR(row.payment, 0)}</td>
-      <td className="px-2 py-2 text-right">{formatINR(row.interest, 0)}</td>
-      <td className="px-2 py-2 text-right">{formatINR(row.principal, 0)}</td>
-      {hasLumpColumn && <td className="px-2 py-2 text-right">{formatINR(row.lump_sum, 0)}</td>}
-      <td className="px-2 py-2 text-right">{formatINR(row.closing_balance, 0)}</td>
+      <td className="px-2 py-2 text-right">{moneyText(row.payment)}</td>
+      <td className="px-2 py-2 text-right">{moneyText(row.interest)}</td>
+      <td className="px-2 py-2 text-right">{moneyText(row.principal)}</td>
+      {hasLumpColumn && <td className="px-2 py-2 text-right">{moneyText(row.lump_sum)}</td>}
+      <td className="px-2 py-2 text-right">{moneyText(row.closing_balance)}</td>
     </tr>
   );
 }

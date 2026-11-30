@@ -1,0 +1,84 @@
+{
+  "version": "v1",
+  "records": [
+    {
+      "record_id": "sbi_home_loan_indicative_rate_2026_10_15",
+      "bank": "State Bank of India",
+      "product": "Home Loans",
+      "interest_type": "unknown",
+      "applicability": {
+        "borrower_types": ["individual", "individual_with_coobligant"],
+        "purposes": ["non_business"],
+        "loan_products": ["home_loan"],
+        "interest_types": ["unknown"],
+        "notes": [
+          "Published 'onwards' rate is a floor, not a sanctioned or guaranteed quote.",
+          "Source page marks the figure with an asterisk and states that terms and conditions apply."
+        ]
+      },
+      "provenance": {
+        "source_url": "https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/home-loans-interest-rates-current",
+        "supporting_source_urls": [],
+        "document_title": "SBI Home Loans Interest Rates - Current",
+        "retrieved_on": "2026-11-27",
+        "verified_on": "2026-11-27",
+        "effective_date": "2026-10-15",
+        "verification_status": "indicative"
+      },
+      "selectable": false,
+      "notes": [
+        "Source displayed 7.50% p.a. onwards with effect from 15.10.2026.",
+        "Rate is retained for reference only; no specific borrower eligibility is inferred."
+      ],
+      "exceptions": [
+        "Actual rate depends on SBI's terms, product variant, and applicant profile.",
+        "No maximum rate is published on the reviewed page, so only a minimum is recorded."
+      ],
+      "rate": {
+        "basis": "indicative_annual_percentage",
+        "minimum": "7.50",
+        "maximum": null,
+        "qualifier": "onwards; T&C Apply"
+      }
+    },
+    {
+      "record_id": "icici_preapproved_digital_home_loan_indicative_2026_10_08",
+      "bank": "ICICI Bank",
+      "product": "Pre-approved digital Home Loan",
+      "interest_type": "unknown",
+      "applicability": {
+        "borrower_types": ["individual", "individual_with_coobligant"],
+        "purposes": ["non_business"],
+        "loan_products": ["home_loan"],
+        "interest_types": ["unknown"],
+        "notes": [
+          "Rate is conditional on bureau score and terms and conditions.",
+          "Not a sanctioned, offered, or guaranteed borrower rate."
+        ]
+      },
+      "provenance": {
+        "source_url": "https://www.icicibank.com/personal-banking/loans/home-loan/interest-rates",
+        "supporting_source_urls": [],
+        "document_title": "ICICI Bank Home Loan Interest Rates",
+        "retrieved_on": "2026-11-27",
+        "verified_on": "2026-11-27",
+        "effective_date": "2026-10-08",
+        "verification_status": "indicative"
+      },
+      "selectable": false,
+      "notes": [
+        "Source displayed 7.80% p.a. for a pre-approved digital Home Loan subject to bureau score and T&Cs.",
+        "The page states repo-rate effectiveness from 08 October 2026."
+      ],
+      "exceptions": [
+        "Fixed-rate offers elsewhere on the same page state validity up to 30 November 2026 and are not represented by this record.",
+        "Bureau-score and other eligibility conditions are not evaluated here."
+      ],
+      "rate": {
+        "basis": "indicative_annual_percentage",
+        "value": "7.80",
+        "qualifier": "subject to bureau score and T&Cs"
+      }
+    }
+  ]
+}

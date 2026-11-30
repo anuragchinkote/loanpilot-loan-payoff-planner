@@ -1,0 +1,163 @@
+{
+  "version": "v1",
+  "records": [
+    {
+      "record_id": "icici_floating_home_loans_nil_2026_01_01",
+      "bank": "ICICI Bank",
+      "product": "Adjustable/floating Home Loan, Home Improvement Loan, Land Loan and Money Saver Loan",
+      "interest_type": "floating",
+      "applicability": {
+        "borrower_types": ["individual", "individual_with_coobligant"],
+        "purposes": ["non_business"],
+        "loan_products": [
+          "home_loan",
+          "home_improvement_loan",
+          "land_loan",
+          "money_saver_loan"
+        ],
+        "interest_types": ["floating"],
+        "sanction_date_from": "2026-01-01",
+        "notes": [
+          "Applies to loans sanctioned or renewed on or after 2026-01-01."
+        ]
+      },
+      "provenance": {
+        "source_url": "https://www.icicibank.com/personal-banking/loans/home-loan/home-loan-variation/service-charges",
+        "supporting_source_urls": [],
+        "document_title": "ICICI Bank Home Loan Service Charges",
+        "retrieved_on": "2026-11-27",
+        "verified_on": "2026-11-27",
+        "effective_date": "2026-01-01",
+        "verification_status": "verified"
+      },
+      "selectable": true,
+      "notes": [
+        "Official schedule states Nil prepayment charges for eligible adjustable/floating home-loan variants."
+      ],
+      "exceptions": [
+        "Fixed-rate Home Loans are covered by a separate record.",
+        "Loans sanctioned or renewed before 2026-01-01 are outside this record."
+      ],
+      "charge": {
+        "basis": "none",
+        "description": "Nil prepayment charge for eligible floating-rate home loans."
+      }
+    },
+    {
+      "record_id": "icici_fixed_home_loans_two_percent_2026_01_01",
+      "bank": "ICICI Bank",
+      "product": "Fixed-rate Home Loan",
+      "interest_type": "fixed",
+      "applicability": {
+        "borrower_types": ["individual", "individual_with_coobligant"],
+        "purposes": ["non_business"],
+        "loan_products": ["home_loan"],
+        "interest_types": ["fixed"],
+        "sanction_date_from": "2026-01-01",
+        "notes": [
+          "Applies to loans sanctioned or renewed on or after 2026-01-01."
+        ]
+      },
+      "provenance": {
+        "source_url": "https://www.icicibank.com/personal-banking/loans/home-loan/home-loan-variation/service-charges",
+        "supporting_source_urls": [],
+        "document_title": "ICICI Bank Home Loan Service Charges",
+        "retrieved_on": "2026-11-27",
+        "verified_on": "2026-11-27",
+        "effective_date": "2026-01-01",
+        "verification_status": "verified"
+      },
+      "selectable": true,
+      "notes": [
+        "Official schedule states 2% of the amount prepaid for fixed-rate Home Loans."
+      ],
+      "exceptions": [
+        "Other exceptions stated in the bank schedule are not enumerated in this record.",
+        "Loans sanctioned or renewed before 2026-01-01 are outside this record."
+      ],
+      "charge": {
+        "basis": "percent_of_prepaid_amount",
+        "value": "2",
+        "description": "2% of the amount prepaid."
+      }
+    },
+    {
+      "record_id": "sbi_regular_home_loan_no_penalty_unknown_effective_date",
+      "bank": "State Bank of India",
+      "product": "Regular Home Loan",
+      "interest_type": "unknown",
+      "applicability": {
+        "borrower_types": ["individual"],
+        "purposes": ["non_business"],
+        "loan_products": ["home_loan"],
+        "interest_types": ["unknown"],
+        "notes": [
+          "No effective date is published on the reviewed page; no date is inferred."
+        ]
+      },
+      "provenance": {
+        "source_url": "https://homeloans.sbi.bank.in/products/view/regular-home-loan",
+        "supporting_source_urls": [],
+        "document_title": "SBI Regular Home Loan product page",
+        "retrieved_on": "2026-11-27",
+        "verified_on": "2026-11-27",
+        "effective_date": null,
+        "verification_status": "unknown"
+      },
+      "selectable": false,
+      "notes": [
+        "Product page states 'No Pre Payment Penalty'.",
+        "Retained as a sourced audit lead only because the reviewed page gives no clear effective date."
+      ],
+      "exceptions": [
+        "Do not apply as a current rule without manual source verification.",
+        "Applicability to other SBI home-loan variants or sanction periods is not established."
+      ],
+      "charge": {
+        "basis": "none",
+        "description": "Product page states no prepayment penalty; effective date unavailable."
+      }
+    },
+    {
+      "record_id": "hdfc_home_loan_prepayment_conflict",
+      "bank": "HDFC Bank",
+      "product": "Home Loan",
+      "interest_type": "unknown",
+      "applicability": {
+        "borrower_types": ["individual"],
+        "purposes": ["non_business"],
+        "loan_products": ["home_loan"],
+        "interest_types": ["unknown"],
+        "notes": [
+          "Official HDFC sources disagree; the conflict is deliberately left unresolved."
+        ]
+      },
+      "provenance": {
+        "source_url": "https://www.hdfcbank.com/content/bbp/repositories/723fb80a-2dde-42a3-9793-7ae1be57c87f?path=%2FPersonal%2FBorrow%2FPopular%20Loans%20Landing%20Page%2FHome%20Loan%2FMITC-Website-1-(3).pdf",
+        "supporting_source_urls": [
+          "https://www.hdfcbank.com/personal/resources/learning-centre/borrow/home-loan-rules-and-regulations-in-india"
+        ],
+        "document_title": "HDFC Bank Home Loan MITC and learning-centre prepayment guidance",
+        "retrieved_on": "2026-11-27",
+        "verified_on": "2026-11-27",
+        "effective_date": null,
+        "verification_status": "version_conflict"
+      },
+      "selectable": false,
+      "notes": [
+        "One HDFC document references a 2% prepayment charge within the first six months.",
+        "HDFC's learning-centre page states that prepayment charges on floating-rate Home Loans were waived.",
+        "The apparent conflict is preserved rather than silently resolved."
+      ],
+      "exceptions": [
+        "Do not use this record for prepayment charge calculations.",
+        "Manual verification of document versions and loan terms is required."
+      ],
+      "charge": {
+        "basis": "percent_of_prepaid_amount",
+        "value": "2",
+        "description": "Conflicting official HDFC statements: 2% within the first six months in one document versus waiver for floating-rate Home Loans on another page."
+      }
+    }
+  ]
+}

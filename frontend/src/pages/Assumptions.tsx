@@ -24,9 +24,8 @@ export default function Assumptions() {
           The lender-stated remaining tenure is treated as context, not as the assumed payoff
           horizon. If your instalment is above the standard instalment for that tenure, the model
           projects an earlier payoff; if it is below, the model projects a longer one, and you will
-          see a non-blocking notice about that difference. The monthly rate is the annual rate
-          divided by twelve, compounded monthly, the standard convention for Indian home and
-          personal loans.
+          see a note explaining that difference. The monthly rate is the annual rate divided by
+          twelve, compounded monthly, a common convention in loan projections.
         </p>
       </Section>
       <Section title="Extra monthly payments">
@@ -38,18 +37,18 @@ export default function Assumptions() {
       </Section>
       <Section title="One-time lump sums">
         <p className={paragraph}>
-          A lump sum reduces the outstanding balance in the month it is scheduled, before that
-          month's interest is calculated. The monthly instalment stays the same, which means more of
-          each subsequent payment frees the loan sooner.
+          In LoanPilot's model, that month's interest is calculated first on the opening balance,
+          then the scheduled instalment is applied, and then the lump sum reduces the remaining
+          principal. The monthly instalment stays the same, but the lower balance can free the loan
+          sooner. Real lenders may apply payments differently.
         </p>
       </Section>
       <Section title="Target payoff term">
         <p className={paragraph}>
-          When you choose a target term, LoanPilot computes the monthly payment the engine says is
-          needed to reduce the balance to zero within that many months at the current rate. That
-          payment can be higher or lower than your current instalment, and the resulting plan is
-          compared honestly against continuing to pay as you do today — even when that means it
-          saves nothing.
+          When you choose a target term, LoanPilot computes the monthly payment needed to reduce the
+          balance to zero within that many months at the current rate. That payment can be higher or
+          lower than your current instalment, and the resulting plan is compared with continuing to
+          pay as you do today — even when that means it saves nothing.
         </p>
       </Section>
       <Section title="Rounding and formatting">

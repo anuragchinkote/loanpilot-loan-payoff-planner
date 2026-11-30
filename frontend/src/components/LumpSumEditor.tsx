@@ -1,17 +1,16 @@
 import { useState } from "react";
+import { Plus, Wallet } from "lucide-react";
 import type { LumpSumDraft } from "../types/loan";
-import { formatINR, groupIndian } from "../utils/format";
+import { formatINR, groupIndian, inrHelperText } from "../utils/format";
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
-import { cn } from "../lib/utils";
 
 interface LumpSumEditorProps {
   lumps: LumpSumDraft[];
   maxMonth: number;
   onUpsert: (lump: LumpSumDraft) => void;
   onRemove: (id: string) => void;
-  guide?: boolean;
 }
 
 type EditingState = { id: string; month: string; amount: string } | null;
@@ -21,7 +20,7 @@ const newId = (): string =>
     ? crypto.randomUUID()
     : `lump-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-export function LumpSumEditor({ lumps, maxMonth, onUpsert, onRemove, guide }: LumpSumEditorProps) {
+export function LumpSumEditor({ lumps, maxMonth, onUpsert, onRemove }: LumpSumEditorProps) {
   const [editing, setEditing] = useState<EditingState>(null);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -66,6 +65,7 @@ export function LumpSumEditor({ lumps, maxMonth, onUpsert, onRemove, guide }: Lu
   };
 
   const editingMonthTooLarge = editing !== null && Number(editing.month) > maxMonth;
+  const amountHelper = editing ? inrHelperText(editing.amount) : "";
 
   const renderEditForm = () => {
     if (!editing) return null;
@@ -86,8 +86,15 @@ export function LumpSumEditor({ lumps, maxMonth, onUpsert, onRemove, guide }: Lu
                 value={editing.month}
                 onChange={(e) => setMonth(e.target.value)}
                 aria-invalid={editingMonthTooLarge}
+                aria-describedby={`lump-month-helper-${editing.id}`}
               />
             </div>
+            <p
+              id={`lump-month-helper-${editing.id}`}
+              className="mt-1 font-body-sm text-body-sm text-on-surface-variant"
+            >
+              Month 1 is the first month of your remaining term.
+            </p>
           </div>
           <div>
             <Label htmlFor={`lump-amount-${editing.id}`}>Amount</Label>
@@ -102,8 +109,15 @@ export function LumpSumEditor({ lumps, maxMonth, onUpsert, onRemove, guide }: Lu
                 placeholder="e.g. 10000"
                 value={editing.amount}
                 onChange={(e) => setAmount(e.target.value)}
+                aria-describedby={`lump-amount-helper-${editing.id}`}
               />
             </div>
+            <p
+              id={`lump-amount-helper-${editing.id}`}
+              className="mt-1 font-body-sm text-body-sm text-on-surface-variant tabular-nums"
+            >
+              {amountHelper || "We'll show this in lakh/crore as you type."}
+            </p>
           </div>
         </div>
         <div className="mt-3 flex items-center gap-2">
@@ -129,13 +143,13 @@ export function LumpSumEditor({ lumps, maxMonth, onUpsert, onRemove, guide }: Lu
   };
 
   return (
-    <div className="mb-5 border border-outline-variant bg-surface-container-lowest p-4">
-      <div className="mb-2 flex items-start justify-between gap-4">
-        <div>
-          <h3 className="font-headline-md text-headline-md tracking-tight text-on-surface">
+    <div className="mb-5 border border-outline-variant bg-surface-container-lowest p-4 sm:p-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+        <div className="min-w-0">
+          <h3 className="break-words font-headline-md text-headline-md tracking-tight text-on-surface">
             One-time payments
           </h3>
-          <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
+          <p className="mt-1 max-w-prose break-words font-body-sm text-body-sm leading-relaxed text-on-surface-variant">
             Have extra cash at a particular time? Add a one-time payment and see how it could affect
             your payoff.
           </p>
@@ -143,10 +157,10 @@ export function LumpSumEditor({ lumps, maxMonth, onUpsert, onRemove, guide }: Lu
         <Button
           variant="outline"
           size="sm"
-          className={cn("flex shrink-0 items-center gap-1", guide && "guide-pulse")}
+          className="flex w-full shrink-0 items-center justify-center gap-1.5 normal-case tracking-normal sm:w-auto"
           onClick={startAdd}
         >
-          <span className="material-symbols-outlined text-sm">add</span> Add lump sum
+          <Plus aria-hidden="true" className="text-sm" /> Add one-time payment
         </Button>
       </div>
 
@@ -163,31 +177,28 @@ export function LumpSumEditor({ lumps, maxMonth, onUpsert, onRemove, guide }: Lu
           return (
             <div
               key={lump.id}
-              className="flex items-center justify-between border border-outline-variant bg-surface-container-low p-2.5"
+              className="flex flex-col gap-2.5 border border-outline-variant bg-surface-container-low p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
             >
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-base text-primary-container">
-                  payments
+              <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <Wallet aria-hidden="true" className="hidden self-center text-base text-primary-container sm:block" />
+                <span className="break-words font-semibold tabular-nums text-on-surface">
+                  {formatINR(lump.amount, 0)}
                 </span>
-                <div>
-                  <span className="font-bold tabular-nums text-on-surface">{formatINR(lump.amount, 0)}</span>
-                  <span className="ml-2 font-body-sm text-body-sm text-on-surface-variant">
-                    scheduled at Month {lump.month}
-                  </span>
-                </div>
+                <span className="break-words font-body-sm text-body-sm text-on-surface-variant">
+                  in month {lump.month} of your remaining term
+                </span>
               </div>
-              <div className="flex items-center gap-2 font-label-sm text-label-sm">
+              <div className="flex shrink-0 items-center gap-4 font-label-sm text-label-sm">
                 <button
                   type="button"
-                  className="uppercase tracking-wider text-primary hover:underline"
+                  className="font-semibold text-primary underline underline-offset-2 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   onClick={() => startEdit(lump)}
                 >
                   Edit
                 </button>
-                <span className="text-outline-variant">|</span>
                 <button
                   type="button"
-                  className="uppercase tracking-wider text-error hover:underline"
+                  className="font-semibold text-error underline underline-offset-2 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error"
                   onClick={() => onRemove(lump.id)}
                 >
                   Remove
@@ -206,8 +217,16 @@ export function LumpSumEditor({ lumps, maxMonth, onUpsert, onRemove, guide }: Lu
         )}
       </div>
 
-      <p className={cn("mt-2 hidden font-body-sm text-body-sm text-on-surface-variant")}>
-        Scheduled lump sums reduce the balance the month they are applied.
+      <p className="mt-3 border-t border-outline-variant pt-3 font-body-sm text-body-sm leading-relaxed text-on-surface-variant">
+        In LoanPilot's model, interest is calculated first, then your regular payment, then the
+        one-time payment reduces the remaining balance. Lenders may apply payments differently. See{" "}
+        <a
+          href="/assumptions"
+          className="font-semibold text-primary underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          how we calculate results
+        </a>
+        .
       </p>
     </div>
   );

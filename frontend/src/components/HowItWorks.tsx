@@ -1,3 +1,5 @@
+import { ChevronDown } from "lucide-react";
+
 export function HowItWorks() {
   return (
     <section id="how-it-works" className="scroll-mt-24 border-t border-outline-variant pb-12 pt-8">
@@ -9,8 +11,8 @@ export function HowItWorks() {
           How LoanPilot works
         </h2>
         <p className="mt-1 max-w-2xl font-body-md text-body-md text-on-surface-variant">
-          A transparent, educational mathematical projection designed to show the tangible impact of
-          voluntary principal curtailment.
+          A simple, educational calculation to show how extra principal payments could change your
+          interest and payoff date.
         </p>
       </div>
 
@@ -34,8 +36,8 @@ export function HowItWorks() {
             Try a repayment plan
           </h3>
           <p className="font-body-md text-body-md leading-relaxed text-on-surface-variant">
-            Move the slider, add one-time payments, or choose a target payoff term to model principal
-            reductions.
+            Adjust your extra payment, add one-time payments, or choose a payoff month to model how
+            you could repay sooner.
           </p>
         </div>
         <div className="border border-outline-variant bg-surface-container-lowest p-6">
@@ -56,26 +58,27 @@ export function HowItWorks() {
         <details className="group">
           <summary className="flex cursor-pointer items-center justify-between p-4 transition-colors hover:bg-surface-container-low">
             <span className="font-label-md text-label-md font-bold uppercase tracking-wider text-primary">
-              Assumptions &amp; Calculation Rules
+              Assumptions and calculation rules
             </span>
-            <span className="material-symbols-outlined text-primary transition-transform group-open:rotate-180">
-              expand_more
-            </span>
+            <ChevronDown
+              aria-hidden="true"
+              className="text-primary transition-transform group-open:rotate-180"
+            />
           </summary>
           <div className="space-y-2 border-t border-outline-variant p-4 font-body-sm text-body-sm leading-relaxed text-on-surface-variant">
             <p>
-              <strong>Fixed Interest Rate:</strong> Calculations assume the annual interest rate
-              remains constant across the entire amortization lifespan.
+              <strong>Interest rate stays the same:</strong> Calculations assume your annual interest
+              rate remains constant across the remaining loan term.
             </p>
             <p>
-              <strong>Immediate Principal Application:</strong> Extra monthly allocations and
-              lump-sum additions are assumed to be credited directly toward principal reduction on
-              the payment date without prepayment penalty fees.
+              <strong>Extra payments go to principal:</strong> In LoanPilot's model, that month's
+              interest is calculated first, then your regular payment, then any extra monthly or
+              one-time payment reduces the remaining balance. Interest savings are shown before
+              prepayment charges; you can optionally include an estimate.
             </p>
             <p>
-              <strong>Educational Nature:</strong> Real-world bank servicing may vary slightly due to
-              daily interest accrual conventions (e.g., 365 vs. 360 day basis), processing delays, or
-              specific lender prepayment terms.
+              <strong>Please note:</strong> Your lender's actual servicing can differ because of
+              interest-day conventions, payment timing, or its own prepayment terms.
             </p>
           </div>
         </details>

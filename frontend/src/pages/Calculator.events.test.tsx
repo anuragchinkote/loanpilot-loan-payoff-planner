@@ -112,7 +112,7 @@ describe("GA4 calculator events", () => {
     fillLoanDetails();
     clickCalculate();
 
-    await screen.findByText("Your Current Plan");
+    expect(await screen.findByText("Potential interest saved")).toBeInTheDocument();
     expect(trackEventMock).toHaveBeenCalledWith("calculator_started");
     expect(trackEventMock).toHaveBeenCalledWith("baseline_calculated");
   });
@@ -122,30 +122,39 @@ describe("GA4 calculator events", () => {
     render(<Calculator />);
     fillLoanDetails();
     clickCalculate();
-    await screen.findByText("Your Current Plan");
+    await screen.findByText("Potential interest saved");
 
-    fireEvent.click(screen.getByRole("tab", { name: /extra monthly/i }));
-    expect(trackEventMock).toHaveBeenCalledWith("strategy_selected", { strategy: "extra" });
-
-    fireEvent.click(screen.getByRole("tab", { name: /target payoff term/i }));
+    // Extra payments are selected on load, so switching modes means choosing
+    // the payoff-month tab and then returning to extra payments.
+    fireEvent.click(screen.getByRole("tab", { name: /choose payoff month/i }));
     expect(trackEventMock).toHaveBeenCalledWith("strategy_selected", { strategy: "target" });
+
+    fireEvent.click(screen.getByRole("tab", { name: /add extra payments/i }));
+    expect(trackEventMock).toHaveBeenCalledWith("strategy_selected", { strategy: "extra" });
   });
 
-  it("fires savings_calculated after a strategy comparison succeeds", async () => {
-    installFetchMock();
+  it("fires savings_calculated when the revealed comparison refreshes", async () => {
+    const fetchMock = installFetchMock();
     render(<Calculator />);
     fillLoanDetails();
     clickCalculate();
-    await screen.findByText("Your Current Plan");
+    await screen.findByText("Potential interest saved");
 
-    fireEvent.click(screen.getByRole("tab", { name: /extra monthly/i }));
+    const firstBody = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)) as LoanPlanRequest;
+    expect(firstBody.strategy?.extra_monthly_payment).toBe("5000");
+    expect(trackEventMock).not.toHaveBeenCalledWith("savings_calculated", {
+      strategy: "extra",
+    });
+
+    // The first result reveals the comparison, so changing the slider submits
+    // a debounced strategy comparison instead of pressing a separate button.
     fireEvent.change(screen.getByLabelText("Extra monthly payment"), {
       target: { value: "2000" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Calculate Savings" }));
 
-    await screen.findByText("Potential interest saved");
-    expect(trackEventMock).toHaveBeenCalledWith("savings_calculated", { strategy: "extra" });
+    await waitFor(() =>
+      expect(trackEventMock).toHaveBeenCalledWith("savings_calculated", { strategy: "extra" }),
+    );
   });
 
   it("fires lump_sum_added when a new lump sum is saved", async () => {
@@ -155,8 +164,8 @@ describe("GA4 calculator events", () => {
     clickCalculate();
     await screen.findByText("Your Current Plan");
 
-    fireEvent.click(screen.getByRole("tab", { name: /extra monthly/i }));
-    fireEvent.click(screen.getByRole("button", { name: /add lump sum/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /add extra payments/i }));
+    fireEvent.click(screen.getByRole("button", { name: /add one-time payment/i }));
     fireEvent.change(screen.getByLabelText("Month"), { target: { value: "12" } });
     fireEvent.change(screen.getByLabelText("Amount"), { target: { value: "100000" } });
     fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
@@ -177,21 +186,32 @@ describe("GA4 calculator events", () => {
     clickCalculate();
     await screen.findByText("Your Current Plan");
 
-    fireEvent.click(screen.getByRole("tab", { name: /extra monthly/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /add extra payments/i }));
     fireEvent.change(screen.getByLabelText("Extra monthly payment"), {
       target: { value: "3000" },
     });
     clickCalculate();
     await waitFor(() => expect(trackEventMock).toHaveBeenCalledWith("baseline_calculated"));
+    await waitFor(() =>
+      expect(screen.getByRole("tab", { name: /add extra payments/i })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      ),
+    );
 
-    fireEvent.click(screen.getByRole("tab", { name: /extra monthly/i }));
+    // The main Calculate already submitted the configured strategy, so there
+    // is no longer a second Calculate Savings action to press.
+    expect(screen.queryByRole("button", { name: "Compare this plan" })).toBeNull();
     fireEvent.change(screen.getByLabelText("Extra monthly payment"), {
       target: { value: "2000" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Calculate Savings" }));
-    await screen.findByText("Potential interest saved");
+    await waitFor(() =>
+      expect(trackEventMock).toHaveBeenCalledWith("savings_calculated", {
+        strategy: "extra",
+      }),
+    );
 
-    fireEvent.click(screen.getByRole("button", { name: /add lump sum/i }));
+    fireEvent.click(screen.getByRole("button", { name: /add one-time payment/i }));
     fireEvent.change(screen.getByLabelText("Month"), { target: { value: "12" } });
     fireEvent.change(screen.getByLabelText("Amount"), { target: { value: "100000" } });
     fireEvent.click(screen.getByRole("button", { name: /^save$/i }));

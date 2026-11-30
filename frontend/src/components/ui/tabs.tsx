@@ -3,6 +3,7 @@ import { cn } from "../../lib/utils";
 
 type TabsContextValue = {
   value: string;
+  tabbableValue: string;
   onValueChange: (value: string) => void;
 };
 
@@ -28,6 +29,9 @@ function Tabs({
   const [internal, setInternal] = React.useState(defaultValue ?? "");
   const controlled = value !== undefined;
   const current = controlled ? value : internal;
+  // Keep one tab in the tab sequence before a selection exists. The fallback
+  // is not treated as selected; it only supplies the initial Tab stop.
+  const tabbableValue = current || defaultValue || "";
 
   const setValue = React.useCallback(
     (next: string) => {
@@ -38,8 +42,8 @@ function Tabs({
   );
 
   const context = React.useMemo(
-    () => ({ value: current, onValueChange: setValue }),
-    [current, setValue],
+    () => ({ value: current, tabbableValue, onValueChange: setValue }),
+    [current, tabbableValue, setValue],
   );
 
   return (
@@ -70,8 +74,9 @@ function TabsTrigger({
   value: triggerValue,
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { value: string }) {
-  const { value, onValueChange } = useTabs();
+  const { value, tabbableValue, onValueChange } = useTabs();
   const selected = value === triggerValue;
+  const tabbable = selected || (!value && triggerValue === tabbableValue);
 
   return (
     <button
@@ -81,7 +86,7 @@ function TabsTrigger({
       data-state={selected ? "active" : "inactive"}
       aria-controls={`tabpanel-${triggerValue}`}
       id={`tab-${triggerValue}`}
-      tabIndex={selected ? 0 : -1}
+      tabIndex={tabbable ? 0 : -1}
       onClick={() => onValueChange(triggerValue)}
       onKeyDown={(event) => {
         let next: string | null = null;
@@ -107,10 +112,10 @@ function TabsTrigger({
         }
       }}
       className={cn(
-        "cursor-pointer border py-2.5 px-3 text-center font-label-md text-label-md uppercase tracking-wider transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-low active:bg-surface-container-low",
+        "flex min-h-12 cursor-pointer items-center justify-center border px-3 py-2.5 text-center font-body-md text-body-md leading-tight text-on-surface-variant transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-low",
         selected
-          ? "border-primary bg-primary-container text-on-primary hover:bg-primary"
-          : "border-outline bg-surface-container-lowest text-on-surface-variant hover:border-primary hover:bg-surface-container hover:text-primary",
+          ? "border-primary bg-primary text-white hover:bg-secondary"
+          : "border-outline bg-surface-container-lowest shadow-[0_1px_0_rgba(10,31,30,0.06)] hover:border-primary hover:bg-surface-container hover:text-primary",
         className,
       )}
       {...props}
@@ -124,13 +129,15 @@ function TabsContent({
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & { value: string }) {
   const { value } = useTabs();
-  if (value !== contentValue) return null;
+  const active = value === contentValue;
   return (
     <div
       role="tabpanel"
       id={`tabpanel-${contentValue}`}
       aria-labelledby={`tab-${contentValue}`}
-      data-state="active"
+      aria-hidden={!active}
+      hidden={!active}
+      data-state={active ? "active" : "inactive"}
       className={cn(className)}
       {...props}
     />

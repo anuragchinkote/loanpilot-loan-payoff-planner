@@ -1,18 +1,32 @@
 import type { FieldErrors, LoanInputs } from "../types/loan";
+import type { BankChargeProfile } from "../types/bankCatalog";
+import { BankChargeOptions } from "./BankChargeOptions";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
 import { cn } from "../lib/utils";
-import { formatINRFixed, groupIndian } from "../utils/format";
+import { formatINRFixed, groupIndian, inrHelperText } from "../utils/format";
 
 interface LoanFormProps {
   inputs: LoanInputs;
   errors: FieldErrors | null;
   emi?: string | null;
   onChange: (next: LoanInputs) => void;
+  bankChargeProfile: BankChargeProfile;
+  onBankChargeProfileChange: (next: BankChargeProfile) => void;
+  sanctionDateRequired?: boolean;
 }
 
-export function LoanForm({ inputs, errors, emi, onChange }: LoanFormProps) {
+export function LoanForm({
+  inputs,
+  errors,
+  emi,
+  onChange,
+  bankChargeProfile,
+  onBankChargeProfileChange,
+  sanctionDateRequired = false,
+}: LoanFormProps) {
   const emiFormatted = emi != null ? formatINRFixed(emi) : null;
+  const balanceHelper = inrHelperText(inputs.balance);
 
   const instalmentNum = Number(inputs.instalment.replace(/[₹,\s]/g, ""));
   const belowEmi =
@@ -41,11 +55,11 @@ export function LoanForm({ inputs, errors, emi, onChange }: LoanFormProps) {
   };
 
   return (
-    <div className="border-b border-outline-variant pb-8 mb-8">
+    <div className="border-b border-outline-variant pb-4 mb-5">
       <div className="mb-5 flex items-center justify-between">
         <h2 className="font-headline-md text-headline-md tracking-tight text-primary">Your loan</h2>
-        <span className="border border-outline-variant bg-surface-container-low px-2 py-0.5 font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-          Base Parameters
+        <span className="border border-outline-variant bg-surface-container-low px-2 py-0.5 font-label-sm text-label-sm text-on-surface-variant">
+          Loan details
         </span>
       </div>
       <div className="space-y-4">
@@ -69,7 +83,9 @@ export function LoanForm({ inputs, errors, emi, onChange }: LoanFormProps) {
               value={inputs.balance}
               onChange={(e) => setBalance(e.target.value)}
               aria-invalid={Boolean(errors?.balance)}
-              aria-describedby={errors?.balance ? "balance-error" : "balance-helper"}
+              aria-describedby={
+                errors?.balance ? "balance-error balance-amount-helper" : "balance-helper balance-amount-helper"
+              }
             />
           </div>
           {errors?.balance ? (
@@ -81,6 +97,12 @@ export function LoanForm({ inputs, errors, emi, onChange }: LoanFormProps) {
               Total remaining principal balance on your existing loan account.
             </p>
           )}
+          <p
+            id="balance-amount-helper"
+            className="mt-1 font-body-sm text-body-sm text-on-surface-variant tabular-nums"
+          >
+            {balanceHelper || "We'll show this in lakh/crore as you type."}
+          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -153,14 +175,14 @@ export function LoanForm({ inputs, errors, emi, onChange }: LoanFormProps) {
         </div>
 
         <div>
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Label htmlFor="loan-instalment">Current required monthly instalment</Label>
             {emiFormatted && (
               <span
                 className="whitespace-nowrap border border-primary-container bg-primary-container/10 px-2 py-0.5 font-label-sm text-label-sm font-bold tabular-nums tracking-wide text-primary"
                 data-testid="emi-chip"
               >
-                EMI: {emiFormatted}
+                Standard instalment: {emiFormatted}
               </span>
             )}
           </div>
@@ -201,7 +223,7 @@ export function LoanForm({ inputs, errors, emi, onChange }: LoanFormProps) {
               role="alert"
               className="mt-1 font-body-sm text-body-sm text-error"
             >
-              Instalment must be at least the EMI of {emiFormatted} for this loan.
+              Your instalment must be at least the standard instalment for these loan details.
             </p>
           ) : (
             <p id="instalment-helper" className="mt-1 font-body-sm text-body-sm text-on-surface-variant">
@@ -211,6 +233,12 @@ export function LoanForm({ inputs, errors, emi, onChange }: LoanFormProps) {
           )}
         </div>
       </div>
+
+      <BankChargeOptions
+        profile={bankChargeProfile}
+        onChange={onBankChargeProfileChange}
+        sanctionDateRequired={sanctionDateRequired}
+      />
     </div>
   );
 }

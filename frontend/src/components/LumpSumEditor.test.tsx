@@ -11,7 +11,7 @@ describe("LumpSumEditor", () => {
     );
     expect(screen.getByText("No one-time payments added yet.")).toBeInTheDocument();
 
-    const addButton = screen.getByRole("button", { name: /add lump sum/i });
+    const addButton = screen.getByRole("button", { name: /add one-time payment/i });
     expect(addButton).toBeInTheDocument();
     expect(addButton).toHaveClass("cursor-pointer");
     expect(addButton).toHaveClass("border");
@@ -23,7 +23,7 @@ describe("LumpSumEditor", () => {
       <LumpSumEditor lumps={[]} maxMonth={120} onUpsert={vi.fn()} onRemove={vi.fn()} />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /add lump sum/i }));
+    fireEvent.click(screen.getByRole("button", { name: /add one-time payment/i }));
     expect(screen.getByLabelText("Month")).toHaveValue("");
     expect(screen.getByLabelText("Amount")).toHaveValue("");
     expect(screen.getByPlaceholderText("e.g. 24")).toBeInTheDocument();
@@ -37,7 +37,7 @@ describe("LumpSumEditor", () => {
       <LumpSumEditor lumps={[]} maxMonth={120} onUpsert={onUpsert} onRemove={vi.fn()} />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /add lump sum/i }));
+    fireEvent.click(screen.getByRole("button", { name: /add one-time payment/i }));
     expect(screen.getByLabelText("Month")).toBeInTheDocument();
 
     await user.clear(screen.getByLabelText("Month"));
@@ -56,7 +56,7 @@ describe("LumpSumEditor", () => {
       <LumpSumEditor lumps={[draft]} maxMonth={120} onUpsert={onUpsert} onRemove={vi.fn()} />,
     );
     expect(screen.getByText("₹50,000")).toBeInTheDocument();
-    expect(screen.getByText(/scheduled at Month 24/i)).toBeInTheDocument();
+    expect(screen.getByText(/in month 24 of your remaining term/i)).toBeInTheDocument();
   });
 
   it("rejects a month beyond the loan term without saving", async () => {
@@ -66,7 +66,7 @@ describe("LumpSumEditor", () => {
       <LumpSumEditor lumps={[]} maxMonth={120} onUpsert={onUpsert} onRemove={vi.fn()} />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /add lump sum/i }));
+    fireEvent.click(screen.getByRole("button", { name: /add one-time payment/i }));
     await user.clear(screen.getByLabelText("Month"));
     await user.type(screen.getByLabelText("Month"), "130");
     fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
@@ -108,5 +108,22 @@ describe("LumpSumEditor", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /^remove$/i }));
     expect(onRemove).toHaveBeenCalledWith("lump-1");
+  });
+
+  it("shows the lump-sum timing rule and month-note near the control", () => {
+    render(
+      <LumpSumEditor lumps={[]} maxMonth={120} onUpsert={vi.fn()} onRemove={vi.fn()} />,
+    );
+
+    expect(
+      screen.getByText(/interest is calculated first, then your regular payment/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /how we calculate results/i })).toHaveAttribute(
+      "href",
+      "/assumptions",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /add one-time payment/i }));
+    expect(screen.getByText(/Month 1 is the first month of your remaining term/i)).toBeInTheDocument();
   });
 });

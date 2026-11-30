@@ -105,18 +105,28 @@ const clickCalculate = () => {
 };
 
 const clickCalculateSavings = () => {
-  fireEvent.click(screen.getByRole("button", { name: "Calculate Savings" }));
+  fireEvent.click(screen.getByRole("button", { name: "Compare this plan" }));
 };
 
+const requestBodyOf = (fetchMock: ReturnType<typeof vi.fn>, index: number): LoanPlanRequest =>
+  JSON.parse(String((fetchMock.mock.calls[index][1] as RequestInit).body)) as LoanPlanRequest;
+
+const setExtra = (value: string) => {
+  fireEvent.change(screen.getByLabelText("Extra monthly payment"), { target: { value } });
+};
+
+// Switching payoff modes hides an already revealed comparison, which brings
+// the explicit "Compare this plan" action back for a fresh submission.
+const showCompareAction = () => {
+  fireEvent.click(screen.getByRole("tab", { name: /choose payoff month/i }));
+  fireEvent.click(screen.getByRole("tab", { name: /add extra payments/i }));
+};
+
+// The first Calculate now submits the example strategy and reveals the
+// comparison immediately.
 const revealPlan = async () => {
   fillLoanDetails();
   clickCalculate();
-  await screen.findByText("Your Current Plan");
-  fireEvent.click(screen.getByRole("tab", { name: /extra monthly/i }));
-  fireEvent.change(screen.getByLabelText("Extra monthly payment"), {
-    target: { value: "2000" },
-  });
-  clickCalculateSavings();
   await screen.findByText("Potential interest saved");
 };
 
@@ -155,58 +165,71 @@ describe("Calculator two-stage flow", () => {
     expect(screen.getByPlaceholderText("e.g. 600000")).toBeInTheDocument();
   });
 
-  it("calculates the baseline first, then reveals an unstained planner", async () => {
+  it("calculates the example extra-payment plan on the first Calculate", async () => {
     const fetchMock = installFetchMock();
     render(<Calculator />);
 
     fillLoanDetails();
-    await clickCalculate();
+    clickCalculate();
 
     await screen.findByText("Your Current Plan");
-    expect(screen.getByText("Stage A — Baseline")).toBeInTheDocument();
-    expect(screen.getByText("Make a Plan")).toBeInTheDocument();
-    expect(screen.getByText("Your Repayment Strategy")).toBeInTheDocument();
-
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const body = JSON.parse(String((fetchMock.mock.calls[0][1] as RequestInit).body)) as LoanPlanRequest;
-    expect(body.current_monthly_instalment).toBe("8000");
-    expect(body.strategy).toBeNull();
-
-    expect(screen.queryByLabelText("Extra monthly payment")).not.toBeInTheDocument();
-  });
-
-  it("only shows a plan comparison after the user presses Calculate Savings", async () => {
-    const fetchMock = installFetchMock();
-    render(<Calculator />);
-
-    fillLoanDetails();
-    await clickCalculate();
-    await screen.findByText("Your Current Plan");
-
-    fireEvent.click(screen.getByRole("tab", { name: /extra monthly/i }));
-    expect(screen.getByLabelText("Extra monthly payment")).toBeInTheDocument();
+    expect(await screen.findByText("Potential interest saved")).toBeInTheDocument();
+    expect(screen.getByText("Starting point")).toBeInTheDocument();
+    expect(screen.getByText("Your new plan")).toBeInTheDocument();
     expect(
-      screen.getByText("Your plan comparison appears once you configure a strategy"),
+      screen.getByText(
+        "We've started with ₹5,000 extra a month as an example. Adjust it or choose a payoff month.",
+      ),
     ).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Extra monthly payment"), {
-      target: { value: "2000" },
-    });
-
-    // Tuning the slider must NOT fetch while the plan is still unrevealed.
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    const body = requestBodyOf(fetchMock, 0);
+    expect(body.current_monthly_instalment).toBe("8000");
+    expect(body.strategy?.extra_monthly_payment).toBe("5000");
 
-    clickCalculateSavings();
+    expect(screen.getByLabelText("Extra monthly payment")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Compare this plan" })).toBeNull();
+  });
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+  it("offers nearby assumptions and disclosure links from the results card", async () => {
+    installFetchMock();
+    render(<Calculator />);
+
+    fillLoanDetails();
+    clickCalculate();
+    await screen.findByText("Your Current Plan");
+
+    const results = document.getElementById("plan-card");
+    expect(results).not.toBeNull();
+    expect(screen.getByRole("link", { name: "how these results are calculated" })).toHaveAttribute(
+      "href",
+      "/assumptions",
+    );
+    expect(screen.getByRole("link", { name: "full disclaimer" })).toHaveAttribute(
+      "href",
+      "/disclaimer",
+    );
+  });
+
+  it("shows the comparison on the first Calculate and updates it as the slider changes", async () => {
+    const fetchMock = installFetchMock();
+    render(<Calculator />);
+
+    fillLoanDetails();
+    clickCalculate();
     await screen.findByText("Potential interest saved");
+
     // The comparison row adds a second "Amount paid" line besides the current-plan card.
     expect(screen.getAllByText("Amount paid").length).toBeGreaterThan(1);
     expect(screen.getAllByText("₹10,000").length).toBeGreaterThan(0);
 
-    const body = JSON.parse(
-      String((fetchMock.mock.calls[1][1] as RequestInit).body),
-    ) as LoanPlanRequest;
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(requestBodyOf(fetchMock, 0).strategy?.extra_monthly_payment).toBe("5000");
+
+    setExtra("2000");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+
+    const body = requestBodyOf(fetchMock, 1);
     expect(body.strategy?.extra_monthly_payment).toBe("2000");
     expect(body.current_monthly_instalment).toBe("8000");
   });
@@ -217,27 +240,28 @@ describe("Calculator two-stage flow", () => {
 
     await revealPlan();
 
-    fireEvent.change(screen.getByLabelText("Extra monthly payment"), {
-      target: { value: "5000" },
-    });
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
-    const body = JSON.parse(
-      String((fetchMock.mock.calls[2][1] as RequestInit).body),
-    ) as LoanPlanRequest;
-    expect(body.strategy?.extra_monthly_payment).toBe("5000");
+    setExtra("2000");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const body = requestBodyOf(fetchMock, 1);
+    expect(body.strategy?.extra_monthly_payment).toBe("2000");
   });
 
-  it("resets the comparison when the user switches strategy mode", async () => {
+  it("marks the comparison out of date when the user switches strategy mode", async () => {
     installFetchMock();
     render(<Calculator />);
 
     await revealPlan();
 
-    fireEvent.click(screen.getByRole("tab", { name: /target payoff term/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /choose payoff month/i }));
     expect(screen.getByLabelText("Target payoff term in months")).toBeInTheDocument();
-    expect(
-      screen.getByText("Your plan comparison appears once you configure a strategy"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Your comparison is out of date")).toBeInTheDocument();
+    expect(screen.queryByText("Potential interest saved")).toBeNull();
+    expect(screen.getByRole("button", { name: "Compare this plan" })).toBeInTheDocument();
+
+    // Switching back to the extra tab keeps the compare action available.
+    fireEvent.click(screen.getByRole("tab", { name: /add extra payments/i }));
+    expect(screen.getByRole("button", { name: "Compare this plan" })).toBeInTheDocument();
+    expect(screen.queryByText("Potential interest saved")).toBeNull();
   });
 
   it("flags stale results when loan inputs change after calculating", async () => {
@@ -250,38 +274,32 @@ describe("Calculator two-stage flow", () => {
       target: { value: "550000" },
     });
     expect(
-      await screen.findByText(/Your loan details have changed since this summary was calculated/),
+      await screen.findByText(/Your loan details changed/),
     ).toBeInTheDocument();
   });
 });
 
 describe("Calculator lump sums", () => {
-  it("adds a lump sum through the Add button and compares after Calculate Savings", async () => {
+  it("adds a lump sum through the Add button and refreshes the revealed comparison", async () => {
     const user = userEvent.setup();
     const fetchMock = installFetchMock();
     render(<Calculator />);
 
     fillLoanDetails();
-    await clickCalculate();
-    await screen.findByText("Your Current Plan");
+    clickCalculate();
+    await screen.findByText("Potential interest saved");
 
-    fireEvent.click(screen.getByRole("tab", { name: /extra monthly/i }));
-    fireEvent.click(screen.getByRole("button", { name: /add lump sum/i }));
+    fireEvent.click(screen.getByRole("button", { name: /add one-time payment/i }));
 
     await user.type(screen.getByLabelText("Month"), "12");
     await user.type(screen.getByLabelText("Amount"), "100000");
     fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
 
-    clickCalculateSavings();
-
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-    await screen.findByText("Potential interest saved");
 
-    const body = JSON.parse(
-      String((fetchMock.mock.calls[1][1] as RequestInit).body),
-    ) as LoanPlanRequest;
+    const body = requestBodyOf(fetchMock, 1);
     expect(body.strategy?.lump_sum_events).toEqual([{ month: 12, amount: "100000" }]);
-    expect(screen.getByText(/scheduled at Month 12/i)).toBeInTheDocument();
+    expect(screen.getByText(/in month 12 of your remaining term/i)).toBeInTheDocument();
   });
 });
 
@@ -294,7 +312,7 @@ describe("EMI guidance and auto-scroll", () => {
     clickCalculate();
     await screen.findByText("Your Current Plan");
 
-    expect(screen.getByText(/^EMI: ₹6,607\.54$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Standard instalment: ₹6,607\.54$/)).toBeInTheDocument();
   });
 
   it("shows a highlighted EMI hint when Calculate is pressed without an instalment", async () => {
@@ -326,41 +344,46 @@ describe("EMI guidance and auto-scroll", () => {
     clickCalculate();
 
     expect(await screen.findByText("Enter your current monthly instalment.")).toBeInTheDocument();
-    expect(await screen.findByText(/^EMI: ₹6,607\.54$/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Standard instalment: ₹6,607\.54$/)).toBeInTheDocument();
     expect(fetchMock.mock.calls.some((call) => String(call[0]).includes("/loan/emi"))).toBe(true);
   });
 
-  it("keeps the button and guides to the slider when Calculate Savings is pressed with no extra configured", async () => {
+  it("keeps the compare button and guides to the slider when no extra is configured", async () => {
     const fetchMock = installFetchMock();
     const scrollSpy = stubScrollIntoView();
     render(<Calculator />);
 
     fillLoanDetails();
     clickCalculate();
-    await screen.findByText("Your Current Plan");
+    await screen.findByText("Potential interest saved");
     scrollSpy.mockClear();
 
-    fireEvent.click(screen.getByRole("tab", { name: /extra monthly/i }));
+    showCompareAction();
+    setExtra("0");
     clickCalculateSavings();
 
     expect(
-      await screen.findByText(/Try dragging the slider dot to pick an extra monthly amount/),
+      await screen.findByText(/Drag the slider to choose an extra monthly amount/),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Calculate Savings" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Compare this plan" })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(scrollSpy).toHaveBeenCalledTimes(1);
     expect((scrollSpy.mock.instances[0] as HTMLElement).id).toBe("extra-slider");
   });
 
-  it("reveals the comparison normally once a real extra amount is set", async () => {
+  it("reveals the comparison again after Compare this plan with a real extra amount", async () => {
     const fetchMock = installFetchMock();
     render(<Calculator />);
 
     await revealPlan();
+    showCompareAction();
+    setExtra("2000");
+    clickCalculateSavings();
+    await screen.findByText("Potential interest saved");
 
     expect(screen.getByText("Potential interest saved")).toBeInTheDocument();
     expect(
-      screen.queryByText(/Try dragging the slider dot to pick an extra monthly amount/),
+      screen.queryByText(/Drag the slider to choose an extra monthly amount/),
     ).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -373,12 +396,12 @@ describe("EMI guidance and auto-scroll", () => {
 
     setInstalment("5000");
     expect(
-      await screen.findByText(/must be at least the EMI of ₹6,607\.54/),
+      await screen.findByText(/at least the standard instalment/),
     ).toBeInTheDocument();
 
     clickCalculate();
     await screen.findByText(/Check the highlighted fields and try again/);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("accepts an instalment above the calculated EMI", async () => {
@@ -388,13 +411,11 @@ describe("EMI guidance and auto-scroll", () => {
     await revealPlan();
 
     setInstalment("6608");
-    expect(screen.queryByText(/must be at least the EMI/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/at least the standard instalment/)).not.toBeInTheDocument();
 
     clickCalculate();
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
-    const body = JSON.parse(
-      String((fetchMock.mock.calls[2][1] as RequestInit).body),
-    ) as LoanPlanRequest;
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const body = requestBodyOf(fetchMock, 1);
     expect(body.current_monthly_instalment).toBe("6608");
   });
 
@@ -409,23 +430,24 @@ describe("EMI guidance and auto-scroll", () => {
     fillLoanDetails();
     clickCalculate();
     await screen.findByText("Your Current Plan");
-    expect(screen.getByText(/^EMI: ₹6,607\.00$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Standard instalment: ₹6,607\.00$/)).toBeInTheDocument();
 
     setInstalment("6607");
-    expect(screen.queryByText(/must be at least the EMI/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/at least the standard instalment/)).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("scrolls to the current plan after the first successful baseline calculation", async () => {
+  it("scrolls to the result summary after the first successful Calculate", async () => {
     const scrollSpy = stubScrollIntoView();
     installFetchMock();
     render(<Calculator />);
 
     fillLoanDetails();
     clickCalculate();
-    await screen.findByText("Your Current Plan");
+    await screen.findByText("Potential interest saved");
 
     expect(scrollSpy).toHaveBeenCalledTimes(1);
+    expect((scrollSpy.mock.instances[0] as HTMLElement).id).toBe("result-summary");
     expect(scrollSpy).toHaveBeenCalledWith(
       expect.objectContaining({ block: "start" }),
     );
@@ -443,24 +465,43 @@ describe("EMI guidance and auto-scroll", () => {
     expect(scrollSpy).not.toHaveBeenCalled();
   });
 
-  it("scrolls to the new plan after Calculate Savings succeeds", async () => {
+  it("scrolls to the result summary after Calculate Savings succeeds", async () => {
     const scrollSpy = stubScrollIntoView();
     installFetchMock();
     render(<Calculator />);
 
     fillLoanDetails();
     clickCalculate();
-    await screen.findByText("Your Current Plan");
+    await screen.findByText("Potential interest saved");
     scrollSpy.mockClear();
 
-    fireEvent.click(screen.getByRole("tab", { name: /extra monthly/i }));
-    fireEvent.change(screen.getByLabelText("Extra monthly payment"), {
-      target: { value: "2000" },
-    });
+    showCompareAction();
+    setExtra("2000");
     clickCalculateSavings();
     await screen.findByText("Potential interest saved");
 
-    expect(scrollSpy).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(scrollSpy).toHaveBeenCalledTimes(1));
+    expect((scrollSpy.mock.instances[0] as HTMLElement).id).toBe("result-summary");
+  });
+
+  it("scrolls to the result summary when main Calculate refreshes a strategy", async () => {
+    const fetchMock = installFetchMock();
+    const scrollSpy = stubScrollIntoView();
+    render(<Calculator />);
+
+    fillLoanDetails();
+    clickCalculate();
+    await screen.findByText("Potential interest saved");
+
+    setExtra("2000");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    scrollSpy.mockClear();
+
+    clickCalculate();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+
+    await waitFor(() => expect(scrollSpy).toHaveBeenCalledTimes(1));
+    expect((scrollSpy.mock.instances[0] as HTMLElement).id).toBe("result-summary");
   });
 
   it("does not scroll when Calculate Savings fails", async () => {
@@ -470,18 +511,16 @@ describe("EMI guidance and auto-scroll", () => {
 
     fillLoanDetails();
     clickCalculate();
-    await screen.findByText("Your Current Plan");
+    await screen.findByText("Potential interest saved");
     scrollSpy.mockClear();
 
     fetchMock.mockImplementation(
       async () => ({ ok: false, status: 500, json: async () => ({ detail: "boom" }) }) as Response,
     );
-    fireEvent.click(screen.getByRole("tab", { name: /extra monthly/i }));
-    fireEvent.change(screen.getByLabelText("Extra monthly payment"), {
-      target: { value: "2000" },
-    });
+    showCompareAction();
+    setExtra("2000");
     clickCalculateSavings();
-    await screen.findByText(/Something went wrong/);
+    await screen.findByText(/couldn't complete that request/i);
 
     expect(scrollSpy).not.toHaveBeenCalled();
   });

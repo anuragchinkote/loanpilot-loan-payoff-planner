@@ -89,7 +89,11 @@ export default function EducationLoanPrepayment() {
           prediction.
         </p>
         <p className={paragraph}>
-          You can enter your own numbers and see the baseline-versus-new-plan comparison in the{" "}
+          For calculated examples with exact interest and payoff figures, see{" "}
+          <Link to="/prepayment-worked-examples" className={strong}>
+            worked prepayment examples
+          </Link>
+          . You can enter your own numbers and see the baseline-versus-new-plan comparison in the{" "}
           <Link to="/" className={strong}>
             LoanPilot calculator
           </Link>

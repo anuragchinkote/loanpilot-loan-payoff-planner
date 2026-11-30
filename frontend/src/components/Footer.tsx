@@ -11,6 +11,7 @@ const resourceLinks: { to: string; label: string }[] = [
   { to: "/extra-monthly-loan-payment", label: "Extra monthly payments" },
   { to: "/lump-sum-loan-prepayment", label: "Lump-sum prepayment" },
   { to: "/education-loan-prepayment", label: "Education loan prepayment" },
+  { to: "/prepayment-worked-examples", label: "Worked prepayment examples" },
 ];
 
 export function Footer() {

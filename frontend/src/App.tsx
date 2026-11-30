@@ -12,6 +12,7 @@ import Disclaimer from "./pages/Disclaimer";
 import EducationLoanPrepayment from "./pages/EducationLoanPrepayment";
 import ExtraMonthlyLoanPayment from "./pages/ExtraMonthlyLoanPayment";
 import LumpSumLoanPrepayment from "./pages/LumpSumLoanPrepayment";
+import PrepaymentWorkedExamples from "./pages/PrepaymentWorkedExamples";
 
 // Tracks SPA route changes as GA4 page views. Uses the pathname only — never
 // query values that could embed user-entered loan data.
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="/education-loan-prepayment" element={<EducationLoanPrepayment />} />
         <Route path="/extra-monthly-loan-payment" element={<ExtraMonthlyLoanPayment />} />
         <Route path="/lump-sum-loan-prepayment" element={<LumpSumLoanPrepayment />} />
+        <Route path="/prepayment-worked-examples" element={<PrepaymentWorkedExamples />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Footer />

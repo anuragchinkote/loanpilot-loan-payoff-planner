@@ -11,6 +11,7 @@ function seoFilesPlugin(): Plugin {
     "/education-loan-prepayment",
     "/extra-monthly-loan-payment",
     "/lump-sum-loan-prepayment",
+    "/prepayment-worked-examples",
   ];
   const lastmod = new Date().toISOString().slice(0, 10);
   return {

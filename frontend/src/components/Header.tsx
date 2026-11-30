@@ -5,6 +5,8 @@ import { cn } from "../lib/utils";
 
 type NavTab = "calculator" | "how";
 
+const CALCULATION_STATE_EVENT = "loanpilot:calculation-state";
+
 const NAV_TABS: { tab: NavTab; label: string; targetId: string }[] = [
   { tab: "calculator", label: "Calculator", targetId: "workspace" },
   { tab: "how", label: "How It Works", targetId: "how-it-works" },
@@ -16,6 +18,7 @@ export function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const [activeNav, setActiveNav] = useState<NavTab>(() => hashToTab(location.hash));
+  const [calculationPending, setCalculationPending] = useState(false);
   const [navHashSnapshot, setNavHashSnapshot] = useState(() =>
     location.pathname === "/" ? location.hash : "",
   );
@@ -26,6 +29,15 @@ export function Header() {
     setNavHashSnapshot(location.pathname === "/" ? location.hash : "");
     setActiveNav(location.pathname === "/" ? hashToTab(location.hash) : "calculator");
   }
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent<{ pending?: unknown }>).detail;
+      setCalculationPending(detail?.pending === true);
+    };
+    window.addEventListener(CALCULATION_STATE_EVENT, handler);
+    return () => window.removeEventListener(CALCULATION_STATE_EVENT, handler);
+  }, []);
 
   // Scroll-spy: the nav underline follows the section the reader is actually
   // looking at. Clicking a tab scrolls there (goTo); scrolling away from the
@@ -96,6 +108,7 @@ export function Header() {
   };
 
   const handleCalculate = () => {
+    if (calculationPending) return;
     const isHome = location.pathname === "/";
     setActiveNav("calculator");
     const dispatch = () => {
@@ -160,6 +173,8 @@ export function Header() {
             size="default"
             className="hidden sm:inline-flex"
             onClick={handleCalculate}
+            disabled={calculationPending}
+            aria-busy={calculationPending}
           >
             Calculate
           </Button>

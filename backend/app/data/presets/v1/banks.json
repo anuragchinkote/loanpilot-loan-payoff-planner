@@ -1,0 +1,10 @@
+{
+  "version": "v1",
+  "banks": [
+    {
+      "bank_id": "icici_bank",
+      "bank": "ICICI Bank",
+      "aliases": ["ICICI Bank"]
+    }
+  ]
+}

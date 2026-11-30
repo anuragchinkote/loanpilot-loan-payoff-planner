@@ -50,11 +50,10 @@ export default function Disclaimer() {
 
       <Section title="How the maths works">
         <p className={paragraph}>
-          All financial calculations happen in the backend calculation engine using full-precision
-          decimal arithmetic. Monetary values are rounded to two decimal places only where a real
-          payment would be (the monthly instalment and each month's interest), and the final payment
-          is adjusted so the modelled balance reaches exactly zero. Values are returned as strings
-          and formatted for display only on your device; the app never recomputes interest.
+          LoanPilot calculates amounts precisely and rounds only where a real payment would be
+          rounded: the monthly instalment and each month's interest. The final payment is adjusted so
+          the modelled balance reaches exactly zero. Your device only displays the results; it does
+          not recalculate interest.
         </p>
       </Section>
 

@@ -1,5 +1,5 @@
 import type { LoanResultData } from "../types/loan";
-import { compactINR, formatINR } from "../utils/format";
+import { compactINR, moneyText } from "../utils/format";
 import {
   cumulativeInterest,
   domainValue,
@@ -52,11 +52,11 @@ export function InterestChart({ baseline, strategy }: InterestChartProps) {
   const xTicks = monthTicks(totalMonths);
   const yTicks = valueTicks(maxValue, 4);
 
-  const baseTotal = formatINR(String(Math.round(baseCum[baseCum.length - 1])), 0);
-  const stratTotal = formatINR(String(Math.round(stratCum[stratCum.length - 1])), 0);
+  const baseTotal = moneyText(baseline.total_interest);
+  const stratTotal = moneyText(strategy.total_interest);
 
   return (
-    <div className="mb-6 border border-outline-variant bg-surface-container-lowest p-4">
+    <div className="mb-6 min-w-0 border border-outline-variant bg-surface-container-lowest p-4">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-4">
         <h3 className="font-headline-md text-headline-md tracking-tight text-primary">
           Interest paid over time
@@ -176,7 +176,7 @@ export function InterestChart({ baseline, strategy }: InterestChartProps) {
               <span
                 key={`yl-${value}`}
                 className="absolute -translate-y-1/2 text-right font-mono text-[10px] text-on-surface-variant"
-                style={{ left: `${(4 / W) * 100}%`, top: `${(y / H) * 100}%`, width: `${(PAD_L - 12) / W * 100}%` }}
+                style={{ left: `${(4 / W) * 100}%`, top: `${(y / H) * 100}%`, width: `${(PAD_L - 4) / W * 100}%` }}
               >
                 {compactINR(String(Math.round(value)))}
               </span>
@@ -184,7 +184,7 @@ export function InterestChart({ baseline, strategy }: InterestChartProps) {
           })}
           <span
             className="absolute -translate-y-1/2 text-right font-mono text-[10px] text-on-surface-variant"
-            style={{ left: `${(4 / W) * 100}%`, top: `${((PAD_T + PLOT_H) / H) * 100}%`, width: `${(PAD_L - 12) / W * 100}%` }}
+            style={{ left: `${(4 / W) * 100}%`, top: `${((PAD_T + PLOT_H) / H) * 100}%`, width: `${(PAD_L - 4) / W * 100}%` }}
           >
             ₹0
           </span>

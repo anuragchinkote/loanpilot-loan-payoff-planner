@@ -1,0 +1,92 @@
+{
+  "version": "v1",
+  "records": [
+    {
+      "record_id": "rbi_floating_individual_non_business_no_charge",
+      "bank": "Reserve Bank of India",
+      "product": "Floating-rate non-business loans to individuals",
+      "interest_type": "floating",
+      "applicability": {
+        "borrower_types": ["individual", "individual_with_coobligant"],
+        "purposes": ["non_business"],
+        "loan_products": ["individual_non_business_loans"],
+        "interest_types": ["floating"],
+        "notes": [
+          "This is a regulatory floor for the covered category, not a universal zero-charge rule."
+        ]
+      },
+      "provenance": {
+        "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12878",
+        "supporting_source_urls": [
+          "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/NT642A32A71F06D649B78A9622FB82B8C438.PDF",
+          "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140"
+        ],
+        "document_title": "Reserve Bank of India (Pre-payment Charges on Loans) Directions, 2025",
+        "retrieved_on": "2026-11-27",
+        "verified_on": "2026-11-27",
+        "effective_date": "2026-01-01",
+        "verification_status": "verified"
+      },
+      "selectable": true,
+      "notes": [
+        "RBI/2025-26/64; Master Direction paragraphs 352-353.",
+        "Directions state no prepayment charges for floating-rate non-business loans to individuals."
+      ],
+      "exceptions": [
+        "Business-purpose individual loans are covered by separate conditional rules.",
+        "Fixed-rate, dual-rate, and special-rate cases depend on the regulated entity's policy or the loan's floating status at prepayment."
+      ],
+      "regulator": "Reserve Bank of India",
+      "direction_reference": "RBI/2025-26/64",
+      "regulated_entities": ["regulated_entities"],
+      "charge": {
+        "basis": "none",
+        "description": "No prepayment charge for covered floating-rate non-business individual loans."
+      }
+    },
+    {
+      "record_id": "rbi_business_individual_mse_conditional_charges",
+      "bank": "Reserve Bank of India",
+      "product": "Business-purpose loans to individuals and micro/small enterprises",
+      "interest_type": "floating",
+      "applicability": {
+        "borrower_types": ["individual", "micro_small_enterprise"],
+        "purposes": ["business"],
+        "loan_products": ["business_loans"],
+        "interest_types": ["floating"],
+        "notes": [
+          "Applicability depends on regulated-entity category and loan amount."
+        ]
+      },
+      "provenance": {
+        "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12878",
+        "supporting_source_urls": [
+          "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/NT642A32A71F06D649B78A9622FB82B8C438.PDF",
+          "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140"
+        ],
+        "document_title": "Reserve Bank of India (Pre-payment Charges on Loans) Directions, 2025",
+        "retrieved_on": "2026-11-27",
+        "verified_on": "2026-11-27",
+        "effective_date": "2026-01-01",
+        "verification_status": "verified"
+      },
+      "selectable": false,
+      "notes": [
+        "RBI/2025-26/64; Master Direction paragraphs 352-353.",
+        "Recorded as conditional so that no single charge is inferred or calculated."
+      ],
+      "exceptions": [
+        "Charge treatment depends on the regulated entity's category and the loan amount.",
+        "Dual-rate and special-rate loans depend on whether the loan is floating at the time of prepayment.",
+        "Fixed-rate and other cases follow the regulated entity's own policy."
+      ],
+      "regulator": "Reserve Bank of India",
+      "direction_reference": "RBI/2025-26/64",
+      "regulated_entities": ["regulated_entities"],
+      "charge": {
+        "basis": "bank_policy",
+        "description": "Conditional business-purpose rules; no universal charge or zero-charge guarantee."
+      }
+    }
+  ]
+}

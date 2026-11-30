@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import { formatYearsShort } from "../utils/format";
 import { Slider } from "./ui/slider";
 
@@ -15,23 +16,20 @@ export function TargetTerm({ value, maxMonth, currentPayoff, onChange }: TargetT
 
   return (
     <div className="relative mb-5 border-2 border-primary-container bg-surface-container-low p-5">
-      <div className="mb-3 flex items-start justify-between gap-4">
-        <div>
-          <span className="font-label-sm text-label-sm font-bold uppercase tracking-widest text-primary">
-            Focal Accelerator
-          </span>
+      <div className="mb-3 flex flex-col gap-3 min-[380px]:flex-row min-[380px]:items-start min-[380px]:justify-between min-[380px]:gap-4">
+        <div className="min-w-0">
           <label
             htmlFor="target-slider"
             className="mt-0.5 block font-headline-md text-headline-md font-semibold text-primary"
           >
-            Target payoff term
+            Choose payoff month
           </label>
           <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
-            Pick the month by which you would like the loan paid off.
+            Choose the month you would like the loan paid off.
           </p>
         </div>
-        <div className="inline-flex items-center gap-1.5 border border-primary-container bg-surface-container-lowest px-3 py-1.5 text-right">
-          <span className="font-metric-md text-metric-md font-bold tabular-nums text-primary-container" id="target-display-badge">
+        <div className="inline-flex max-w-full items-center gap-1.5 self-start border border-primary-container bg-surface-container-lowest px-3 py-1.5 text-right min-[380px]:self-auto">
+          <span className="break-words font-metric-md text-metric-md font-bold tabular-nums text-primary-container" id="target-display-badge">
             {clamped} mo
           </span>
           <span className="font-label-sm text-label-sm uppercase text-on-surface-variant">
@@ -50,36 +48,36 @@ export function TargetTerm({ value, maxMonth, currentPayoff, onChange }: TargetT
           onValueChange={onChange}
           aria-label="Target payoff term in months"
         />
-        <div className="mt-2 flex justify-between font-mono font-label-sm text-label-sm text-on-surface-variant">
-          <span>{min} mo</span>
-          <span>{mid} mo</span>
-          <span>{maxMonth} mo (tenure)</span>
+        <div className="mt-2 flex flex-wrap justify-between gap-x-2 gap-y-1 font-mono font-label-sm text-label-sm text-on-surface-variant">
+          <span className="min-w-0 break-words">{min} mo</span>
+          <span className="min-w-0 break-words">{mid} mo</span>
+          <span className="min-w-0 break-words">{maxMonth} mo (tenure)</span>
         </div>
       </div>
 
       {currentPayoff != null && currentPayoff > 0 && (
         <p className="mt-1 font-body-sm text-body-sm text-on-surface-variant">
-          Your current loan pays off in about {currentPayoff} months. Choose a term below that to
-          finish sooner (and pay more each month), or above it to pay less each month.
+          Your current loan pays off in about {currentPayoff} months. Choose an earlier month to pay
+          more each month and finish sooner, or a later month to pay less each month.
         </p>
       )}
 
       <p className="mt-1 font-body-sm text-body-sm italic text-tertiary-container">
-        LoanPilot computes the monthly payment needed to finish in your chosen term.
+        LoanPilot works out the monthly payment needed to finish in your chosen month.
       </p>
 
       <div className="mt-4 border border-outline-variant/60 border-t bg-surface-container-lowest p-4 pt-4">
         <div className="mb-1.5 flex items-center gap-2">
-          <span className="material-symbols-outlined text-base text-primary-container">info</span>
+          <Info aria-hidden="true" className="text-base text-primary-container" />
           <h3 className="font-label-md text-label-md font-semibold uppercase tracking-wide text-primary">
-            How target terms work
+            How choosing a payoff month works
           </h3>
         </div>
         <p className="font-body-sm text-body-sm leading-relaxed text-on-surface-variant">
-          Instead of choosing an extra amount, set the month by which you want the loan cleared.
-          LoanPilot works out the monthly payment it takes to reach a zero balance in that time —
-          it may be higher or lower than your current instalment — and shows you the honest
-          comparison against continuing to pay as you do today.
+          Instead of choosing an extra amount, choose the month you would like the loan cleared.
+          LoanPilot works out the monthly payment needed to reach a zero balance by then — it may be
+          higher or lower than your current instalment — and shows how that compares with continuing
+          as you are.
         </p>
       </div>
     </div>

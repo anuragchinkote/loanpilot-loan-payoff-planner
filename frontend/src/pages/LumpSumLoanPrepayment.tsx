@@ -81,7 +81,11 @@ export default function LumpSumLoanPrepayment() {
           tenure, and the lender's treatment of the prepayment.
         </p>
         <p className={paragraph}>
-          You can enter your own lump-sum amount and month in the{" "}
+          To see how the same ₹5 lakh performs at months 24, 60 and 180, read the{" "}
+          <Link to="/prepayment-worked-examples" className={strong}>
+            worked prepayment examples
+          </Link>
+          . You can enter your own lump-sum amount and month in the{" "}
           <Link to="/" className={strong}>
             LoanPilot repayment planner
           </Link>{" "}

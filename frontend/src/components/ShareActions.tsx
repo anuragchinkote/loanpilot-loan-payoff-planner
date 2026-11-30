@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MessageCircle, Share2 } from "lucide-react";
 import type { LoanInputs, LoanPlanResponse, RepaymentMode } from "../types/loan";
 import { buildCalculatorShareText, buildResultsShareText } from "../utils/share";
 import { Button } from "./ui/button";
@@ -49,19 +50,19 @@ export function ShareActions({ inputs, result, disabled }: ShareActionsProps) {
 
   return (
     <div className="pt-2">
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-3 min-[1180px]:flex-row">
         <Button
           variant="cta"
           size="lg"
-          className="flex-1 whitespace-normal bg-[#15803d] hover:bg-[#166534] text-white"
+          className="min-w-0 flex-1 whitespace-normal bg-[#15803d] hover:bg-[#166534] text-white"
           onClick={shareResults}
           disabled={disabled}
         >
-          <span className="material-symbols-outlined text-lg">chat</span>
+          <MessageCircle aria-hidden="true" className="text-lg" />
           Share results on WhatsApp
         </Button>
-        <Button variant="outline" size="lg" className="flex-1 whitespace-normal" onClick={shareCalculator} disabled={disabled}>
-          <span className="material-symbols-outlined text-lg">share</span>
+        <Button variant="outline" size="lg" className="min-w-0 flex-1 whitespace-normal" onClick={shareCalculator} disabled={disabled}>
+          <Share2 aria-hidden="true" className="text-lg" />
           Share calculator
         </Button>
       </div>

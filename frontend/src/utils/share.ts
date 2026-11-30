@@ -1,44 +1,47 @@
 import { PUBLIC_URL } from "../config";
-import { formatINR, formatYearsShort } from "./format";
+import { compareMoney, formatYearsShort, isNegativeMoney, moneyText } from "./format";
 import type { LoanInputs, LoanPlanResponse } from "../types/loan";
 
 function inputsLine(inputs: LoanInputs): string {
   const rate = inputs.rate.trim() || "—";
   return (
-    `Loan: ${formatINR(inputs.balance, 0)} at ${rate}% over the lender's stated ` +
-    `${inputs.tenure.trim() || "—"} mo tenure; current instalment ${formatINR(inputs.instalment, 0)}/mo`
+    `Loan: ${moneyText(inputs.balance)} at ${rate}% over the lender's stated ` +
+    `${inputs.tenure.trim() || "—"} mo tenure; current instalment ${moneyText(inputs.instalment)}/mo`
   );
 }
 
 export function buildResultsShareText(inputs: LoanInputs, result: LoanPlanResponse): string {
   const { baseline, strategy, comparison } = result;
+  const monthlyPaymentComparison = compareMoney(
+    strategy.monthly_payment,
+    baseline.monthly_payment,
+  );
   const isPlanActive =
-    Number(strategy.monthly_payment) !== Number(baseline.monthly_payment) ||
-    strategy.number_of_months !== baseline.number_of_months;
+    monthlyPaymentComparison !== 0 || strategy.number_of_months !== baseline.number_of_months;
 
   const lines: string[] = [
     "Here's how my loan compares on LoanPilot:",
     "",
     "CURRENT PLAN",
-    `Monthly instalment: ${formatINR(baseline.monthly_payment, 0)}/mo`,
-    `Amount paid: ${formatINR(baseline.total_payment, 0)}`,
-    `Interest paid: ${formatINR(baseline.total_interest, 0)}`,
+    `Monthly instalment: ${moneyText(baseline.monthly_payment)}/mo`,
+    `Amount paid: ${moneyText(baseline.total_payment)}`,
+    `Interest paid: ${moneyText(baseline.total_interest)}`,
     `Paid off in: ${baseline.number_of_months} mo (${formatYearsShort(baseline.number_of_months)})`,
   ];
 
   if (isPlanActive) {
     lines.push("");
     lines.push("NEW PLAN");
-    lines.push(`Monthly payment: ${formatINR(strategy.monthly_payment, 0)}/mo`);
-    lines.push(`Amount paid: ${formatINR(strategy.total_payment, 0)}`);
-    lines.push(`Interest paid: ${formatINR(strategy.total_interest, 0)}`);
+    lines.push(`Monthly payment: ${moneyText(strategy.monthly_payment)}/mo`);
+    lines.push(`Amount paid: ${moneyText(strategy.total_payment)}`);
+    lines.push(`Interest paid: ${moneyText(strategy.total_interest)}`);
     lines.push(
       `Paid off in: ${strategy.number_of_months} mo (${formatYearsShort(strategy.number_of_months)})`,
     );
     lines.push("");
     lines.push(
-      `Interest ${Number(comparison.interest_saved) >= 0 ? "saved" : "increase"}: ` +
-        `${formatINR(comparison.interest_saved, 0)}`,
+      `Interest ${isNegativeMoney(comparison.interest_saved) ? "increase" : "saved"}: ` +
+        `${moneyText(comparison.interest_saved)}`,
     );
     lines.push(
       `Time ${comparison.months_saved >= 0 ? "saved" : "added"}: ` +

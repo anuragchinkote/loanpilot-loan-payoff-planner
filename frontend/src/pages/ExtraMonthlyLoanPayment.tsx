@@ -104,7 +104,11 @@ export default function ExtraMonthlyLoanPayment() {
           illustration of the mechanism, not a promise of savings.
         </p>
         <p className={paragraph}>
-          You can change the extra amount in the planner and watch the comparison update — no
+          For exact figures produced by the same engine on a ₹50 lakh loan, see{" "}
+          <Link to="/prepayment-worked-examples" className={strong}>
+            worked prepayment examples
+          </Link>
+          . You can change the extra amount in the planner and watch the comparison update — no
           amount is claimed to be guaranteed.
         </p>
       </Section>
